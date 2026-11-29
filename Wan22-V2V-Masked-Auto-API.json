@@ -1,0 +1,386 @@
+{
+  "77": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "wan22EnhancedNSFWSVICamera_nsfwFASTMOVEV2FP8H.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "103": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "wan22EnhancedNSFWSVICamera_nsfwFASTMOVEV2FP8L.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "97": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+      "type": "wan",
+      "device": "default"
+    }
+  },
+  "39": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "wan_2.1_vae.safetensors"
+    }
+  },
+  "200": {
+    "class_type": "VHS_LoadVideo",
+    "inputs": {
+      "video": "input.mp4",
+      "force_rate": 20.0,
+      "frame_load_cap": 105,
+      "select_every_nth": 1,
+      "skip_first_frames": 0
+    }
+  },
+  "201": {
+    "class_type": "VAEEncode",
+    "inputs": {
+      "pixels": [
+        200,
+        0
+      ],
+      "vae": [
+        39,
+        0
+      ]
+    }
+  },
+  "6": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": [
+        97,
+        0
+      ],
+      "text": "The woman is fully nude, remove all clothes, no clothing, no bra, no underwear, bare breasts, bare skin, keep the same face, same body, same pose, same motion, same background, same camera movement, realistic skin, natural lighting"
+    }
+  },
+  "7": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": [
+        97,
+        0
+      ],
+      "text": ""
+    }
+  },
+  "110": {
+    "class_type": "LoraLoaderModelOnly",
+    "inputs": {
+      "lora_name": "change_clothes_to_nothing_000012800.safetensors",
+      "model": [
+        77,
+        0
+      ],
+      "strength_model": 1.0
+    }
+  },
+  "118": {
+    "class_type": "LoraLoaderModelOnly",
+    "inputs": {
+      "lora_name": "change_clothes_to_nothing_000012800.safetensors",
+      "model": [
+        103,
+        0
+      ],
+      "strength_model": 1.0
+    }
+  },
+  "54": {
+    "class_type": "ModelSamplingSD3",
+    "inputs": {
+      "model": [
+        110,
+        0
+      ],
+      "shift": 2.0
+    }
+  },
+  "55": {
+    "class_type": "ModelSamplingSD3",
+    "inputs": {
+      "model": [
+        118,
+        0
+      ],
+      "shift": 2.0
+    }
+  },
+  "57": {
+    "class_type": "KSamplerAdvanced",
+    "inputs": {
+      "add_noise": "enable",
+      "cfg": 1.0,
+      "control_after_generate": "fixed",
+      "end_at_step": 4,
+      "latent_image": [
+        215,
+        0
+      ],
+      "model": [
+        54,
+        0
+      ],
+      "negative": [
+        7,
+        0
+      ],
+      "noise_seed": 321652652,
+      "positive": [
+        6,
+        0
+      ],
+      "return_with_leftover_noise": "enable",
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "start_at_step": 2,
+      "steps": 8
+    }
+  },
+  "58": {
+    "class_type": "KSamplerAdvanced",
+    "inputs": {
+      "add_noise": "disable",
+      "cfg": 1.0,
+      "control_after_generate": "fixed",
+      "end_at_step": 8,
+      "latent_image": [
+        57,
+        0
+      ],
+      "model": [
+        55,
+        0
+      ],
+      "negative": [
+        7,
+        0
+      ],
+      "noise_seed": 321652652,
+      "positive": [
+        6,
+        0
+      ],
+      "return_with_leftover_noise": "disable",
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "start_at_step": 4,
+      "steps": 8
+    }
+  },
+  "8": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        58,
+        0
+      ],
+      "vae": [
+        39,
+        0
+      ]
+    }
+  },
+  "99": {
+    "class_type": "VHS_VideoCombine",
+    "inputs": {
+      "audio": [
+        200,
+        2
+      ],
+      "crf": 16,
+      "filename_prefix": "video/wan22_v2v_undress",
+      "format": "video/h264-mp4",
+      "frame_rate": 20.0,
+      "images": [
+        8,
+        0
+      ],
+      "loop_count": 0,
+      "pingpong": false,
+      "pix_fmt": "yuv420p",
+      "save_metadata": true,
+      "save_output": true,
+      "trim_to_audio": false
+    }
+  },
+  "210": {
+    "inputs": {
+      "model": "sam2.1_hiera_base_plus.safetensors",
+      "segmentor": "video",
+      "device": "cuda",
+      "precision": "fp16"
+    },
+    "class_type": "DownloadAndLoadSAM2Model",
+    "_meta": {
+      "title": "SAM2モデル読み込み"
+    }
+  },
+  "213": {
+    "inputs": {
+      "sam2_model": [
+        210,
+        0
+      ],
+      "coordinates_positive": [
+        221,
+        0
+      ],
+      "frame_index": 0,
+      "object_index": 0,
+      "image": [
+        200,
+        0
+      ],
+      "coordinates_negative": [
+        222,
+        0
+      ]
+    },
+    "class_type": "Sam2VideoSegmentationAddPoints",
+    "_meta": {
+      "title": "SAM2 トラッキング開始"
+    }
+  },
+  "214": {
+    "inputs": {
+      "sam2_model": [
+        213,
+        0
+      ],
+      "inference_state": [
+        213,
+        1
+      ],
+      "keep_model_loaded": false
+    },
+    "class_type": "Sam2VideoSegmentation",
+    "_meta": {
+      "title": "SAM2 マスク追跡"
+    }
+  },
+  "215": {
+    "inputs": {
+      "samples": [
+        201,
+        0
+      ],
+      "mask": [
+        214,
+        0
+      ]
+    },
+    "class_type": "SetLatentNoiseMask",
+    "_meta": {
+      "title": "マスクを潜在に適用"
+    }
+  },
+  "216": {
+    "inputs": {
+      "video": "input.mp4",
+      "force_rate": 20.0,
+      "frame_load_cap": 1,
+      "skip_first_frames": 0,
+      "select_every_nth": 1
+    },
+    "class_type": "VHS_LoadVideo",
+    "_meta": {
+      "title": "最初のフレーム読み込み"
+    }
+  },
+  "217": {
+    "inputs": {
+      "model": "microsoft/Florence-2-base",
+      "precision": "fp16",
+      "convert_to_safetensors": false
+    },
+    "class_type": "DownloadAndLoadFlorence2Model",
+    "_meta": {
+      "title": "Florence-2読み込み"
+    }
+  },
+  "218": {
+    "inputs": {
+      "image": [
+        216,
+        0
+      ],
+      "florence2_model": [
+        217,
+        0
+      ],
+      "text_input": "woman",
+      "task": "caption_to_phrase_grounding",
+      "fill_mask": true,
+      "keep_model_loaded": true,
+      "max_new_tokens": 1024,
+      "num_beams": 3,
+      "do_sample": true,
+      "output_mask_select": "",
+      "seed": 1
+    },
+    "class_type": "Florence2Run",
+    "_meta": {
+      "title": "Florence-2 体を探す"
+    }
+  },
+  "219": {
+    "inputs": {
+      "image": [
+        216,
+        0
+      ],
+      "florence2_model": [
+        217,
+        0
+      ],
+      "text_input": "face",
+      "task": "caption_to_phrase_grounding",
+      "fill_mask": true,
+      "keep_model_loaded": false,
+      "max_new_tokens": 1024,
+      "num_beams": 3,
+      "do_sample": true,
+      "output_mask_select": "",
+      "seed": 1
+    },
+    "class_type": "Florence2Run",
+    "_meta": {
+      "title": "Florence-2 顔を探す"
+    }
+  },
+  "221": {
+    "inputs": {
+      "data": [
+        218,
+        3
+      ],
+      "index": "0",
+      "batch": false
+    },
+    "class_type": "Florence2toCoordinates",
+    "_meta": {
+      "title": "体の中心点"
+    }
+  },
+  "222": {
+    "inputs": {
+      "data": [
+        219,
+        3
+      ],
+      "index": "0",
+      "batch": false
+    },
+    "class_type": "Florence2toCoordinates",
+    "_meta": {
+      "title": "顔の中心点"
+    }
+  }
+}
